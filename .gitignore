@@ -1,0 +1,14 @@
+# sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# editores
+.vscode/
+.idea/
+
+# dependencias (no se usan: el proyecto es estático)
+node_modules/
+
+# nunca subir la URL real del backend por accidente si la pones temporal:
+# (config.js se versiona vacío; si pones tu URL para producción, considera un config.local.js)

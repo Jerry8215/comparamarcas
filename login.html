@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso — CompáraMarcas</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Compára</b><span class="accent">Marcas</span></a>
+      <h2 id="title">Iniciar sesión</h2>
+      <p class="sub" id="sub">Accede a tu cuenta para comparar precios y productos.</p>
+
+      <div class="seg">
+        <button data-mode="login" class="on">Iniciar sesión</button>
+        <button data-mode="registro">Registrarse</button>
+      </div>
+
+      <div class="field" id="nameField" style="display:none"><label>Nombre</label><input placeholder="Tu nombre o comercio"></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="field"><label>Contraseña</label><input type="password" placeholder="••••••••"></div>
+
+      <div class="field" id="roleField">
+        <label>Entrar como</label>
+        <select id="role">
+          <option value="user">Usuario (comparar precios)</option>
+          <option value="merchant">Comercio (panel de productos)</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="go">Continuar</button>
+      <div class="auth-foot">Demo sin backend · la sesión se simula en este navegador.</div>
+    </div>
+  </div>
+
+  <script src="assets/js/ui.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    let mode = location.hash.includes("registro") ? "registro" : "login";
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+      $("#title").textContent = m === "login" ? "Iniciar sesión" : "Crear cuenta";
+      $("#sub").textContent = m === "login" ? "Accede a tu cuenta para comparar precios y productos." : "Regístrate como usuario, comercio o administrador.";
+      $("#nameField").style.display = m === "registro" ? "block" : "none";
+    }
+    document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+    setMode(mode);
+    $("#go").onclick = () => {
+      const role = $("#role").value;
+      UI.Session.login(role);
+      const dest = role === "merchant" ? "panel.html" : role === "admin" ? "admin.html" : "index.html";
+      UI.toast("Acceso correcto · redirigiendo…");
+      setTimeout(() => location.href = dest, 700);
+    };
+  </script>
+</body>
+</html>

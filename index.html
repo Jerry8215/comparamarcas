@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompáraMarcas — Compara marcas y precios</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Compára</b><span class="accent">Marcas</span></a>
+      <nav class="nav">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="#" data-cat-link>Categorías</a>
+        <a href="#">Marcas</a>
+        <a href="#">Ofertas</a>
+        <a href="#">Cómo funciona</a>
+      </nav>
+      <div class="header-right">
+        <a class="link" href="login.html">Iniciar sesión</a>
+        <a class="btn btn-primary btn-sm" href="login.html#registro">Registrarse</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot">●</span> Directorio &rsaquo; Comparador de precios en tiempo real</span>
+      <h1>Compara <span class="accent">marcas y precios</span> antes de decidir.</h1>
+      <p>Encuentra el mejor precio entre cientos de marcas y tiendas. Filtra, compara y elige sin fricción.</p>
+
+      <div class="searchbar">
+        <div class="search-field">
+          <span class="ic">🔎</span>
+          <input id="q" type="text" placeholder="Auriculares inalámbricos" autocomplete="off" />
+        </div>
+        <select class="select" id="fCat">
+          <option value="">Todas las categorías</option>
+        </select>
+        <select class="select" id="fRegion">
+          <option value="">📍 Mi región</option>
+          <option>Asunción</option>
+          <option>Ciudad del Este</option>
+          <option>Encarnación</option>
+          <option>Luque</option>
+        </select>
+        <button class="btn btn-primary" id="btnCompare">Comparar</button>
+      </div>
+
+      <div class="chips-row" id="chips"></div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <main class="container">
+    <div class="freemium-bar" id="freemiumBar">
+      <span>🔓</span>
+      <span class="txt"><b>Vista premium activa.</b> Cambia para ver cómo la verían los usuarios gratuitos (solo nombre y ubicación).</span>
+      <span class="spacer"></span>
+      <span class="muted" style="font-size:12.5px">Tu vista:</span>
+      <div class="toggle" id="planToggle">
+        <button data-plan="free">Gratis</button>
+        <button data-plan="premium" class="on">Premium</button>
+      </div>
+    </div>
+
+    <div class="results-wrap">
+      <!-- FILTROS -->
+      <aside class="filters">
+        <div class="group">
+          <h4>FILTROS</h4>
+          <label class="check"><input type="checkbox" id="fDiscount" /> Con descuento</label>
+          <label class="check"><input type="checkbox" id="fShipping" /> Envío gratis</label>
+          <label class="check"><input type="checkbox" id="fStock" /> En stock</label>
+        </div>
+        <div class="group">
+          <h4>RANGO DE PRECIO</h4>
+          <input class="range" type="range" id="fPrice" min="0" max="3000000" step="50000" value="3000000" />
+          <div class="range-labels"><span>$0</span><span id="priceMax">$3.000.000</span></div>
+        </div>
+        <div class="group">
+          <h4>MARCA</h4>
+          <div id="brandList"></div>
+        </div>
+        <div class="group">
+          <h4>VALORACIÓN</h4>
+          <label class="check"><input type="checkbox" id="fRating" /> ⭐ 4.5 o más</label>
+        </div>
+      </aside>
+
+      <!-- GRID -->
+      <section>
+        <div class="results-head">
+          <div class="count"><b id="cProducts">0</b> productos · <b id="cStores">0</b> tiendas</div>
+          <div class="sort">Ordenar por:
+            <select class="select" id="sort">
+              <option value="best">Mejor precio</option>
+              <option value="priceAsc">Precio: menor a mayor</option>
+              <option value="priceDesc">Precio: mayor a menor</option>
+              <option value="rating">Mejor valorados</option>
+              <option value="discount">Mayor descuento</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p id="empty" class="muted hidden" style="text-align:center;padding:50px">No se encontraron productos con esos filtros.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 CompáraMarcas · Directorio y comparador de precios — Paraguay</span>
+      <span>La app muestra precios y ubicación. No procesa compras.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/public.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración — CompáraMarcas</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Compára</b><span class="accent">Marcas</span></a>
+      <div class="side-label">ADMINISTRACIÓN</div>
+      <a class="side-link active"><span class="ic">💱</span> Tipo de cambio</a>
+      <a class="side-link" href="panel.html"><span class="ic">🏪</span> Comercios</a>
+      <a class="side-link"><span class="ic">👥</span> Usuarios</a>
+      <a class="side-link"><span class="ic">⭐</span> Suscripciones</a>
+      <a class="side-link"><span class="ic">📊</span> Estadísticas</a>
+      <div class="side-foot">
+        <div class="merchant-card"><div class="avatar" style="background:#6d5efc">A</div>
+          <div class="meta"><b>Administrador</b><span class="plan">● Acceso total</span></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div><h1>Tipo de cambio y administración</h1>
+        <p>Define el tipo de cambio del día. Todos los precios en guaraníes se recalculan automáticamente.</p></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="lbl">🏪 Comercios activos</div><div class="val" id="sActive">0</div><div class="delta up">▲ suscripción al día</div></div>
+        <div class="stat"><div class="lbl">📦 Productos en catálogo</div><div class="val" id="sProducts">0</div><div class="delta up">▲ en el comparador</div></div>
+        <div class="stat"><div class="lbl">👥 Usuarios premium</div><div class="val">1,284</div><div class="delta up">▲ +6.1%</div></div>
+        <div class="stat"><div class="lbl">💱 Tipo de cambio</div><div class="val" id="sRate">0</div><div class="delta warn" id="sRateDate">—</div></div>
+      </div>
+
+      <div class="results-wrap" style="grid-template-columns:360px 1fr;padding:0">
+        <!-- Tipo de cambio -->
+        <div class="table-wrap" style="padding:22px">
+          <h4 style="margin:0 0 4px;font-size:14px">Tipo de cambio del día (peso → guaraní)</h4>
+          <p class="muted" style="font-size:12.5px;margin:0 0 16px">Se actualiza manualmente cada mañana, temprano.</p>
+          <div class="field"><label>1 peso ($) equivale a (₲)</label><input id="rate" type="number" step="0.01"></div>
+          <div class="field"><label>Fecha de vigencia</label><input id="rateDate" type="date"></div>
+          <button class="btn btn-primary btn-block" id="saveRate">Guardar tipo de cambio</button>
+          <div style="background:var(--surface);border-radius:10px;padding:12px;margin-top:16px;font-size:13px">
+            <div class="muted">Ejemplo de conversión</div>
+            <div id="example" style="margin-top:4px"></div>
+          </div>
+        </div>
+
+        <!-- Comercios -->
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>COMERCIO</th><th>CIUDAD</th><th>PLAN</th><th>SUSCRIPCIÓN</th><th>ACCIÓN</th></tr></thead>
+            <tbody id="merchRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

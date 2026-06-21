@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del comercio — CompáraMarcas</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Compára</b><span class="accent">Marcas</span></a>
+
+      <div class="side-label">COMERCIO</div>
+      <a class="side-link" data-tab="resumen"><span class="ic">📊</span> Resumen</a>
+      <a class="side-link active" data-tab="productos"><span class="ic">📦</span> Mis productos</a>
+      <a class="side-link" data-tab="precios"><span class="ic">💸</span> Actualizar precios <span class="badge-count" id="pendBadge">0</span></a>
+      <a class="side-link" data-tab="fotos"><span class="ic">🖼</span> Fotos</a>
+      <a class="side-link" data-tab="stats"><span class="ic">📈</span> Estadísticas</a>
+
+      <div class="side-label">CUENTA</div>
+      <a class="side-link" data-tab="perfil"><span class="ic">🏪</span> Perfil del comercio</a>
+      <a class="side-link" data-tab="plan"><span class="ic">⭐</span> Plan y destacados</a>
+      <a class="side-link" href="admin.html"><span class="ic">⚙</span> Admin / Tipo de cambio</a>
+
+      <div class="side-foot">
+        <div class="merchant-card">
+          <div class="avatar" id="mAvatar" style="background:#6d5efc">E</div>
+          <div class="meta">
+            <b id="mName">ElectroMax</b>
+            <span class="plan" id="mPlan">● Plan Pro</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1 id="pgTitle">Mis productos</h1>
+          <p id="pgSub">Sube las fotos una sola vez · actualiza los precios cada día.</p>
+        </div>
+        <div class="actions" id="pgActions">
+          <button class="btn" id="btnImport">⬆ Importar Excel / CSV</button>
+          <button class="btn btn-primary" id="btnNew">＋ Nuevo producto</button>
+          <input type="file" id="fileInput" accept=".csv,.txt" class="hidden" />
+        </div>
+      </div>
+
+      <div id="tabBody"></div>
+    </main>
+  </div>
+
+  <!-- MODAL nuevo producto -->
+  <div class="modal-bg" id="modalNew">
+    <div class="modal">
+      <h3>Nuevo producto</h3>
+      <p class="sub">El precio se ingresa en pesos. El guaraní se calcula con el tipo de cambio del día.</p>
+      <div class="field"><label>Nombre del producto</label><input id="nName" placeholder="Ej. Sony WH-1000XM5" /></div>
+      <div class="grid2">
+        <div class="field"><label>Marca</label><input id="nBrand" placeholder="Sony" /></div>
+        <div class="field"><label>SKU / Código</label><input id="nSku" placeholder="SNY-XM5" /></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Categoría</label><select id="nCat"></select></div>
+        <div class="field"><label>Subcategoría</label><input id="nSub" placeholder="Auriculares" /></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Precio (pesos)</label><input id="nPrice" type="number" placeholder="298000" /></div>
+        <div class="field"><label>Stock</label><select id="nStock"><option value="ok">En stock</option><option value="low">Poco stock</option><option value="out">Agotado</option></select></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>Cancelar</button>
+        <button class="btn btn-primary" id="nSave">Guardar producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL cambio en lote -->
+  <div class="modal-bg" id="modalBulk">
+    <div class="modal">
+      <h3>Cambiar precio en lote</h3>
+      <p class="sub"><b id="bulkCount">0</b> productos seleccionados. Aplica un ajuste a todos a la vez.</p>
+      <div class="field">
+        <label>Tipo de ajuste</label>
+        <select id="bulkType">
+          <option value="pct">Variación porcentual (%)</option>
+          <option value="set">Fijar precio exacto (pesos)</option>
+          <option value="add">Sumar / restar monto (pesos)</option>
+        </select>
+      </div>
+      <div class="field"><label>Valor</label><input id="bulkVal" type="number" placeholder="Ej. -5 para bajar 5%" /></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>Cancelar</button>
+        <button class="btn btn-primary" id="bulkApply">Aplicar a seleccionados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL import -->
+  <div class="modal-bg" id="modalImport">
+    <div class="modal">
+      <h3>Importar precios por archivo</h3>
+      <p class="sub">Para 500+ productos: actualiza todo de una vez con un CSV (exportable desde Excel).</p>
+      <div class="field" style="background:var(--surface);border:1px dashed var(--border);border-radius:10px;padding:14px">
+        <div style="font-size:12.5px;color:var(--text-dim)">Formato esperado (encabezados):</div>
+        <code style="display:block;color:#cdbcff;font-size:12px;margin-top:6px">sku, nombre, precio, stock</code>
+      </div>
+      <div class="modal-actions" style="justify-content:space-between">
+        <button class="btn btn-ghost btn-sm" id="dlTemplate">Descargar plantilla CSV</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" data-close>Cancelar</button>
+          <button class="btn btn-primary" id="pickFile">Elegir archivo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/panel.js"></script>
+</body>
+</html>
