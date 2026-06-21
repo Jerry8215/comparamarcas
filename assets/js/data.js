@@ -41,15 +41,36 @@
     { id: "p12", name: "Heladera Mabe 360",  brand: "Mabe",       cat: "Electrodomésticos", sub: "Línea blanca", sku: "MAB-360", color: "#5aa9ff", letter: "M", rating: 4.1, reviews: 210, priceArs: 2890000, oldArs: 3090000, stock: "out", stores: 3, updated: "Ayer 09:00", best: false, merchantId: "m1" },
   ];
 
+  // Cuentas. passHash = SHA-256 del password (sin sal). Es seguridad de DEMO:
+  // suficiente para multi-cuenta real, NO apto para producción seria sin backend
+  // con sal + sesiones firmadas. Contraseña de todas las demo: "demo123" (admin: "admin123").
+  const HASH_DEMO = "d3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791";
+  const HASH_ADMIN = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+  const ACCOUNTS = [
+    { id: "u_admin", name: "Administrador",   email: "admin@comparamarcas.com", passHash: HASH_ADMIN, role: "admin",    merchantId: null, plan: null,      active: true },
+    { id: "u_m1",    name: "ElectroMax",       email: "electromax@demo.com",     passHash: HASH_DEMO,  role: "merchant", merchantId: "m1", plan: null,      active: true },
+    { id: "u_m2",    name: "TecnoSur",         email: "tecnosur@demo.com",       passHash: HASH_DEMO,  role: "merchant", merchantId: "m2", plan: null,      active: true },
+    { id: "u_user",  name: "Usuario Premium",  email: "user@demo.com",           passHash: HASH_DEMO,  role: "user",     merchantId: null, plan: "premium", active: true },
+    { id: "u_free",  name: "Usuario Gratis",   email: "gratis@demo.com",         passHash: HASH_DEMO,  role: "user",     merchantId: null, plan: "free",    active: true },
+  ];
+
   const DEFAULT = {
     exchangeRate: 5.4,
     exchangeDate: "2026-06-20",
     categories: CATEGORIES,
     merchants: MERCHANTS,
     products: PRODUCTS,
+    accounts: ACCOUNTS,
     activeMerchantId: "m1",
     userPlan: "premium",
   };
+
+  const SESSION_KEY = "cm:session";
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
 
   let state = structuredClone(DEFAULT);
   let mode = "local"; // 'local' | 'sheets'
@@ -93,7 +114,82 @@
     get rate() { return state.exchangeRate; },
     get rateDate() { return state.exchangeDate; },
     get userPlan() { return state.userPlan; },
-    get activeMerchant() { return state.merchants.find(m => m.id === state.activeMerchantId) || state.merchants[0]; },
+    get accounts() { return state.accounts || []; },
+    get session() {
+      try { return JSON.parse(global.localStorage.getItem(SESSION_KEY)) || null; } catch (e) { return null; }
+    },
+    get activeMerchant() {
+      const s = this.session;
+      const id = (s && s.merchantId) || state.activeMerchantId;
+      return state.merchants.find(m => m.id === id) || state.merchants[0];
+    },
+
+    // ---------- autenticación (demo-grade, ver nota arriba) ----------
+    async login(email, password) {
+      const passHash = await sha256(password);
+      email = (email || "").trim().toLowerCase();
+      if (mode === "sheets") {
+        try {
+          const res = await fetch(apiUrl(), {
+            method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "login", email, passHash }),
+          });
+          const data = await res.json();
+          if (!data.ok) return { ok: false, error: data.error || "Credenciales inválidas" };
+          this._setSession(data.user);
+          return { ok: true, user: data.user };
+        } catch (e) { return { ok: false, error: "No se pudo contactar el servidor" }; }
+      }
+      const acc = (state.accounts || []).find(a => a.email.toLowerCase() === email);
+      if (!acc || acc.passHash !== passHash) return { ok: false, error: "Correo o contraseña incorrectos" };
+      if (!acc.active) return { ok: false, error: "La cuenta está suspendida" };
+      this._setSession(acc);
+      return { ok: true, user: acc };
+    },
+
+    async register(data) {
+      const email = (data.email || "").trim().toLowerCase();
+      const passHash = await sha256(data.password || "");
+      const role = data.role || "user";
+      if (!email || !data.password) return { ok: false, error: "Completa correo y contraseña" };
+
+      if (mode === "sheets") {
+        try {
+          const res = await fetch(apiUrl(), {
+            method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "register", name: data.name, email, passHash, role, city: data.city || "" }),
+          });
+          const out = await res.json();
+          if (!out.ok) return { ok: false, error: out.error || "No se pudo registrar" };
+          this._setSession(out.user);
+          return { ok: true, user: out.user };
+        } catch (e) { return { ok: false, error: "No se pudo contactar el servidor" }; }
+      }
+
+      if ((state.accounts || []).some(a => a.email.toLowerCase() === email))
+        return { ok: false, error: "Ese correo ya está registrado" };
+
+      let merchantId = null;
+      if (role === "merchant") {
+        merchantId = "m_" + Math.floor(performance.now());
+        state.merchants.push({ id: merchantId, name: data.name || "Nuevo comercio", city: data.city || "—",
+          plan: "Básico", active: true, color: "#6d5efc", lat: 50, lng: 50 });
+      }
+      const acc = { id: "u_" + Math.floor(performance.now()), name: data.name || email.split("@")[0],
+        email, passHash, role, merchantId, plan: role === "user" ? "free" : null, active: true };
+      state.accounts.push(acc);
+      saveLocal();
+      this._setSession(acc);
+      return { ok: true, user: acc };
+    },
+
+    _setSession(acc) {
+      const sess = { userId: acc.id, name: acc.name, email: acc.email, role: acc.role,
+        merchantId: acc.merchantId || null, plan: acc.plan || null };
+      try { global.localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) {}
+      if (acc.role === "user" && acc.plan) state.userPlan = acc.plan;
+    },
+    logout() { try { global.localStorage.removeItem(SESSION_KEY); } catch (e) {} },
 
     async init() {
       // preferencia de vista (siempre local, no es dato de la hoja)
@@ -114,6 +210,7 @@
             }
             try { const up = global.localStorage.getItem(PLAN_KEY); if (up) state.userPlan = up; } catch (e) {}
             mode = "sheets";
+            this._applySessionPlan();
             return DB;
           }
           console.warn("CompáraMarcas: respuesta de Sheets inválida, usando modo demo.");
@@ -124,7 +221,13 @@
       state = loadLocal();
       try { const up = global.localStorage.getItem(PLAN_KEY); if (up) state.userPlan = up; } catch (e) {}
       mode = "local";
+      this._applySessionPlan();
       return DB;
+    },
+
+    _applySessionPlan() {
+      const s = this.session;
+      if (s && s.role === "user" && s.plan) state.userPlan = s.plan;
     },
 
     setRate(r, date) {
@@ -167,7 +270,7 @@
       const full = Object.assign({
         id, color: "#6d5efc", letter: (prod.name || "?")[0].toUpperCase(),
         rating: 0, reviews: 0, stores: 1, best: false, oldArs: prod.priceArs,
-        updated: "Ahora", merchantId: state.activeMerchantId,
+        updated: "Ahora", merchantId: this.activeMerchant.id,
       }, prod);
       state.products.push(full);
       touch({ action: "addProduct", product: full });

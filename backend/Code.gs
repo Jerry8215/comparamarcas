@@ -37,6 +37,8 @@ function doPost(e) {
 
   try {
     switch (body.action) {
+      case "login":            return json(login(body.email, body.passHash));
+      case "register":         return json(register(body));
       case "updatePrice":      updatePrice(body.id, body.priceArs); break;
       case "batchUpdate":      (body.updates || []).forEach(function (u) { updatePrice(u.id, u.priceArs); }); break;
       case "addProduct":       addProduct(body.product); break;
@@ -49,6 +51,50 @@ function doPost(e) {
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
+}
+
+/* ---------- Autenticación ---------- */
+function safeUser(u) {
+  return { id: u.id, name: u.name, email: u.email, role: u.role, merchantId: u.merchantId || null, plan: u.plan || null };
+}
+
+function login(email, passHash) {
+  email = String(email || "").trim().toLowerCase();
+  var users = readSheet("Usuarios");
+  for (var i = 0; i < users.length; i++) {
+    if (String(users[i].email).toLowerCase() === email) {
+      if (String(users[i].passHash) !== String(passHash)) return { ok: false, error: "Correo o contraseña incorrectos" };
+      if (users[i].active === false) return { ok: false, error: "La cuenta está suspendida" };
+      return { ok: true, user: safeUser(users[i]) };
+    }
+  }
+  return { ok: false, error: "Correo o contraseña incorrectos" };
+}
+
+function register(b) {
+  var email = String(b.email || "").trim().toLowerCase();
+  if (!email || !b.passHash) return { ok: false, error: "Datos incompletos" };
+  var sh = ssx().getSheetByName("Usuarios");
+  var users = readSheet("Usuarios");
+  for (var i = 0; i < users.length; i++)
+    if (String(users[i].email).toLowerCase() === email) return { ok: false, error: "Ese correo ya está registrado" };
+
+  var role = b.role || "user";
+  var merchantId = null;
+  if (role === "merchant") {
+    merchantId = "m_" + new Date().getTime();
+    var msh = ssx().getSheetByName("Comercios");
+    var mhead = msh.getRange(1, 1, 1, msh.getLastColumn()).getValues()[0];
+    var mrow = { id: merchantId, name: b.name || "Nuevo comercio", city: b.city || "—",
+                 plan: "Básico", active: true, color: "#6d5efc", lat: 50, lng: 50 };
+    msh.appendRow(mhead.map(function (k) { return mrow[k] != null ? mrow[k] : ""; }));
+  }
+  var user = { id: "u_" + new Date().getTime(), name: b.name || email.split("@")[0], email: email,
+               passHash: b.passHash, role: role, merchantId: merchantId,
+               plan: role === "user" ? "free" : "", active: true };
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  sh.appendRow(head.map(function (k) { return user[k] != null ? user[k] : ""; }));
+  return { ok: true, user: safeUser(user) };
 }
 
 /* ---------- Lectura ---------- */
@@ -189,6 +235,17 @@ function setup() {
   writeTab(ss, "Config", ["key","value"], [
     ["exchangeRate", 5.4],
     ["exchangeDate", "2026-06-20"]
+  ]);
+
+  // Usuarios. passHash = SHA-256 del password. demo123 / admin123.
+  var H_DEMO = "d3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791";
+  var H_ADMIN = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+  writeTab(ss, "Usuarios", ["id","name","email","passHash","role","merchantId","plan","active"], [
+    ["u_admin","Administrador","admin@comparamarcas.com",H_ADMIN,"admin","","",true],
+    ["u_m1","ElectroMax","electromax@demo.com",H_DEMO,"merchant","m1","",true],
+    ["u_m2","TecnoSur","tecnosur@demo.com",H_DEMO,"merchant","m2","",true],
+    ["u_user","Usuario Premium","user@demo.com",H_DEMO,"user","","premium",true],
+    ["u_free","Usuario Gratis","gratis@demo.com",H_DEMO,"user","","free",true]
   ]);
 
   // limpia la hoja "Hoja 1" por defecto si quedó vacía

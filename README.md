@@ -24,6 +24,27 @@ npx serve .
 # luego abrir http://localhost:3000
 ```
 
+## Acceso / cuentas (login real)
+
+El acceso ya **no** es un selector de rol: hay cuentas reales con login, registro y
+sesión, guardia de rutas (el panel exige comercio/admin; el admin exige admin) y
+**aislamiento por comercio** (cada comercio ve y edita solo sus productos).
+
+Cuentas de demostración (contraseña entre paréntesis):
+
+| Correo | Rol | Contraseña |
+|---|---|---|
+| `admin@comparamarcas.com` | Administrador | `admin123` |
+| `electromax@demo.com` | Comercio (m1) | `demo123` |
+| `tecnosur@demo.com` | Comercio (m2) | `demo123` |
+| `user@demo.com` | Usuario **premium** | `demo123` |
+| `gratis@demo.com` | Usuario **gratis** | `demo123` |
+
+> Las contraseñas se guardan como **SHA-256** (sin sal). Es suficiente para un sistema
+> multi-cuenta real de demo, pero **no** es seguridad de producción: para producción se
+> agrega sal + sesiones firmadas en el backend. El login requiere *contexto seguro*
+> (https, localhost o `file://` en Chrome) porque usa `crypto.subtle`.
+
 ## Páginas
 
 | Archivo | Qué es | Maqueta |

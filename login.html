@@ -18,44 +18,82 @@
         <button data-mode="registro">Registrarse</button>
       </div>
 
-      <div class="field" id="nameField" style="display:none"><label>Nombre</label><input placeholder="Tu nombre o comercio"></div>
-      <div class="field"><label>Correo electrónico</label><input type="email" placeholder="tucorreo@ejemplo.com"></div>
-      <div class="field"><label>Contraseña</label><input type="password" placeholder="••••••••"></div>
+      <div class="field" id="nameField" style="display:none"><label>Nombre / Comercio</label><input id="fName" placeholder="Tu nombre o el del comercio"></div>
+      <div class="field"><label>Correo electrónico</label><input id="fEmail" type="email" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="field"><label>Contraseña</label><input id="fPass" type="password" placeholder="••••••••"></div>
 
-      <div class="field" id="roleField">
-        <label>Entrar como</label>
-        <select id="role">
+      <div class="field" id="roleField" style="display:none">
+        <label>Tipo de cuenta</label>
+        <select id="fRole">
           <option value="user">Usuario (comparar precios)</option>
           <option value="merchant">Comercio (panel de productos)</option>
-          <option value="admin">Administrador</option>
         </select>
       </div>
+      <div class="field" id="cityField" style="display:none"><label>Ciudad del comercio</label><input id="fCity" placeholder="Asunción"></div>
 
+      <p id="err" class="hidden" style="color:var(--red);font-size:12.5px;margin:0 0 12px"></p>
       <button class="btn btn-primary btn-block" id="go">Continuar</button>
-      <div class="auth-foot">Demo sin backend · la sesión se simula en este navegador.</div>
+
+      <div class="auth-foot" id="demoHint"></div>
     </div>
   </div>
 
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
   <script src="assets/js/ui.js"></script>
   <script>
     const $ = s => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
     let mode = location.hash.includes("registro") ? "registro" : "login";
+
     function setMode(m) {
       mode = m;
       document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
       $("#title").textContent = m === "login" ? "Iniciar sesión" : "Crear cuenta";
-      $("#sub").textContent = m === "login" ? "Accede a tu cuenta para comparar precios y productos." : "Regístrate como usuario, comercio o administrador.";
-      $("#nameField").style.display = m === "registro" ? "block" : "none";
+      $("#sub").textContent = m === "login"
+        ? "Accede a tu cuenta para comparar precios y productos."
+        : "Regístrate como usuario o comercio.";
+      const reg = m === "registro";
+      $("#nameField").style.display = reg ? "block" : "none";
+      $("#roleField").style.display = reg ? "block" : "none";
+      toggleCity();
+      $("#err").classList.add("hidden");
+    }
+    function toggleCity() {
+      $("#cityField").style.display = (mode === "registro" && $("#fRole").value === "merchant") ? "block" : "none";
     }
     document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+    $("#fRole").onchange = toggleCity;
+
+    function showErr(msg) { const e = $("#err"); e.textContent = msg; e.classList.remove("hidden"); }
+    function redirect(role) {
+      const next = params.get("next");
+      const dest = next ? next : (role === "merchant" ? "panel.html" : role === "admin" ? "admin.html" : "index.html");
+      location.href = dest;
+    }
+
+    DB.init().then(() => {
+      $("#demoHint").innerHTML = DB.mode === "sheets"
+        ? "Conectado a Google Sheets."
+        : "Demo · prueba con <b>user@demo.com</b> / <b>demo123</b> (usuario), <b>electromax@demo.com</b> / <b>demo123</b> (comercio) o <b>admin@comparamarcas.com</b> / <b>admin123</b>.";
+
+      $("#go").onclick = async () => {
+        $("#go").disabled = true;
+        const email = $("#fEmail").value, pass = $("#fPass").value;
+        let res;
+        if (mode === "login") {
+          res = await DB.login(email, pass);
+        } else {
+          res = await DB.register({ name: $("#fName").value, email, password: pass, role: $("#fRole").value, city: $("#fCity").value });
+        }
+        $("#go").disabled = false;
+        if (!res.ok) return showErr(res.error);
+        UI.toast("Acceso correcto · redirigiendo…");
+        setTimeout(() => redirect(res.user.role), 500);
+      };
+    });
+
     setMode(mode);
-    $("#go").onclick = () => {
-      const role = $("#role").value;
-      UI.Session.login(role);
-      const dest = role === "merchant" ? "panel.html" : role === "admin" ? "admin.html" : "index.html";
-      UI.toast("Acceso correcto · redirigiendo…");
-      setTimeout(() => location.href = dest, 700);
-    };
   </script>
 </body>
 </html>

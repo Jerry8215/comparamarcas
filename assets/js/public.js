@@ -3,6 +3,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const grid = $("#grid");
 
+  UI.renderAuth(document.getElementById("authArea"));
+
   // --- estado de filtros ---
   const f = {
     q: "", cat: "", region: "", discount: false, shipping: false, stock: false,

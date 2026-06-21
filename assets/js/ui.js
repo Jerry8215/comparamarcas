@@ -21,12 +21,31 @@
     plus: "＋", box: "📦", money: "💸", eye: "👁", check: "✓", warn: "⚠",
   };
 
-  // --- sesión simulada (sin backend) ---
-  const Session = {
-    get role() { return localStorage.getItem("cm:role") || "guest"; }, // guest|merchant|admin
-    login(role) { localStorage.setItem("cm:role", role); },
-    logout() { localStorage.removeItem("cm:role"); },
-  };
+  // --- guardia de rutas: exige sesión con rol permitido, si no redirige a login ---
+  function guard(roles) {
+    const s = (global.DB && DB.session) || null;
+    if (!s || (roles && roles.indexOf(s.role) === -1)) {
+      const here = location.pathname.split("/").pop() || "index.html";
+      location.href = "login.html?next=" + encodeURIComponent(here);
+      return null;
+    }
+    return s;
+  }
 
-  global.UI = { toast, IC, Session };
+  // pinta el bloque de sesión del header público (#authArea)
+  function renderAuth(el) {
+    if (!el) return;
+    const s = (global.DB && DB.session) || null;
+    if (s) {
+      const dest = s.role === "merchant" ? "panel.html" : s.role === "admin" ? "admin.html" : "index.html";
+      el.innerHTML = `<a class="link" href="${dest}">${s.name}</a>
+        <a class="btn btn-sm" href="#" id="logoutBtn">Salir</a>`;
+      el.querySelector("#logoutBtn").onclick = e => { e.preventDefault(); DB.logout(); location.reload(); };
+    } else {
+      el.innerHTML = `<a class="link" href="login.html">Iniciar sesión</a>
+        <a class="btn btn-primary btn-sm" href="login.html#registro">Registrarse</a>`;
+    }
+  }
+
+  global.UI = { toast, IC, guard, renderAuth };
 })(window);

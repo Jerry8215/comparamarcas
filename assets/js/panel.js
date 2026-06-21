@@ -1,22 +1,29 @@
 /* Panel del comercio — productos, edición de precios, lote, importación CSV, estadísticas */
 (function () { DB.init().then(function () {
+  const sess = UI.guard(["merchant", "admin"]);
+  if (!sess) return; // redirige a login.html
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const selected = new Set();
   let filterText = "";
 
+  // El admin ve todos los comercios; el comercio ve solo lo suyo.
+  const isAdmin = sess.role === "admin";
   const m = DB.activeMerchant;
-  $("#mName").textContent = m.name;
-  $("#mAvatar").textContent = m.name[0];
-  $("#mAvatar").style.background = m.color;
-  $("#mPlan").textContent = "● Plan " + m.plan;
+  $("#mName").textContent = isAdmin ? "Todos los comercios" : m.name;
+  $("#mAvatar").textContent = isAdmin ? "A" : m.name[0];
+  $("#mAvatar").style.background = isAdmin ? "#6d5efc" : m.color;
+  $("#mPlan").textContent = isAdmin ? "● Vista administrador" : "● Plan " + m.plan;
 
-  // productos "del comercio" = todos (demo de un solo comercio)
+  // un producto es "mío" si soy admin o me pertenece (merchantId)
+  const owned = p => isAdmin || p.merchantId === sess.merchantId;
+  function myProducts() { return DB.products.filter(owned); }
   function items() {
-    return DB.products.filter(p =>
+    return myProducts().filter(p =>
       !filterText || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(filterText));
   }
-  const pendientes = () => DB.products.filter(p => /ayer|días/i.test(p.updated)).length;
+  const pendientes = () => myProducts().filter(p => /ayer|días/i.test(p.updated)).length;
 
   function stockBadge(s) {
     return s === "ok" ? '<span class="badge badge-green">En stock</span>'
@@ -78,9 +85,9 @@
   }
 
   function statCards() {
-    const total = DB.products.length;
+    const total = myProducts().length;
     const hoy = total - pendientes();
-    const best = DB.products.filter(p => p.best).length;
+    const best = myProducts().filter(p => p.best).length;
     return `<div class="stats">
       <div class="stat"><div class="lbl">📦 Productos</div><div class="val">${total}</div><div class="delta up">▲ activos en catálogo</div></div>
       <div class="stat"><div class="lbl">✓ Precios actualizados hoy</div><div class="val">${hoy} / ${total}</div><div class="delta warn">${pendientes()} pendientes</div></div>
@@ -277,7 +284,7 @@
 
   // ---------- otras pestañas ----------
   function renderStats() {
-    const top = [...DB.products].sort((a, b) => b.reviews - a.reviews).slice(0, 6);
+    const top = myProducts().sort((a, b) => b.reviews - a.reviews).slice(0, 6);
     const max = Math.max(...top.map(p => p.reviews));
     $("#tabBody").innerHTML = `
       ${statCards()}
@@ -296,7 +303,7 @@
   }
   function renderFotos() {
     $("#tabBody").innerHTML = `<div class="grid" style="grid-template-columns:repeat(4,1fr)">
-      ${DB.products.map(p => `<div class="card" style="text-align:center">
+      ${myProducts().map(p => `<div class="card" style="text-align:center">
         <div class="avatar" style="width:64px;height:64px;font-size:24px;margin:6px auto;background:${p.color}">${p.letter}</div>
         <div style="font-size:13px;font-weight:600">${p.name}</div>
         <div class="muted" style="font-size:11.5px;margin:3px 0 10px">SKU ${p.sku}</div>
@@ -345,6 +352,7 @@
 
   // ---------- nav ----------
   $$(".side-link[data-tab]").forEach(l => l.onclick = () => setTab(l.dataset.tab));
+  $("#logout").onclick = () => { DB.logout(); location.href = "login.html"; };
 
   // init
   $("#pendBadge").textContent = pendientes();

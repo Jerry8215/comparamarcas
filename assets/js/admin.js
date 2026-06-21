@@ -1,5 +1,7 @@
 /* Administración — tipo de cambio manual + control de comercios/suscripciones */
 (function () { DB.init().then(function () {
+  if (!UI.guard(["admin"])) return; // solo administrador
+
   const $ = s => document.querySelector(s);
 
   function refreshStats() {
@@ -45,6 +47,8 @@
       tb.appendChild(tr);
     });
   }
+
+  $("#logout").onclick = () => { DB.logout(); location.href = "login.html"; };
 
   refreshStats();
   drawMerchants();
