@@ -7,7 +7,7 @@
 
   // --- estado de filtros ---
   const f = {
-    q: "", cat: "", region: "", discount: false, shipping: false, stock: false,
+    q: "", cat: "", region: "", discount: false, stock: false,
     rating: false, maxPrice: 3000000, brands: new Set(), sort: "best",
   };
 
@@ -58,7 +58,6 @@
     $("#fRegion").onchange = e => { f.region = e.target.value; render(); };
     $("#btnCompare").onclick = () => { render(); window.scrollTo({ top: 380, behavior: "smooth" }); };
     $("#fDiscount").onchange = e => { f.discount = e.target.checked; render(); };
-    $("#fShipping").onchange = e => { f.shipping = e.target.checked; render(); };
     $("#fStock").onchange = e => { f.stock = e.target.checked; render(); };
     $("#fRating").onchange = e => { f.rating = e.target.checked; render(); };
     $("#sort").onchange = e => { f.sort = e.target.value; render(); };
@@ -148,13 +147,13 @@
       <div class="card-actions">
         <button class="btn btn-sm btn-ghost" data-add="${p.id}">＋ Comparar</button>
         ${premium
-          ? `<button class="btn btn-sm btn-green" data-offer="${p.id}">Ver oferta</button>`
+          ? `<button class="btn btn-sm btn-green" data-offer="${p.id}">Ver comercios</button>`
           : `<a class="btn btn-sm btn-green" href="login.html#registro">Desbloquear</a>`}
       </div>`;
 
     el.querySelector("[data-add]").onclick = () => UI.toast(`"${p.name}" agregado al comparador`);
     const offer = el.querySelector("[data-offer]");
-    if (offer) offer.onclick = () => UI.toast(`Mejor oferta: ${DB.fmtArs(p.priceArs)} (${DB.fmtGs(DB.toGs(p.priceArs))})`);
+    if (offer) offer.onclick = () => UI.toast(`Disponible en ${p.stores} comercios · desde ${DB.fmtArs(p.priceArs)} (${DB.fmtGs(DB.toGs(p.priceArs))}) · mirá la ubicación en el mapa`);
     return el;
   }
 
@@ -177,4 +176,14 @@
   document.querySelectorAll("#planToggle button").forEach(b =>
     b.classList.toggle("on", b.dataset.plan === DB.userPlan));
   render();
+
+  // ---- anuncio de bienvenida (beneficios al entrar) ----
+  const welcome = document.getElementById("welcome");
+  const openWelcome = () => welcome.classList.add("open");
+  const closeWelcome = () => welcome.classList.remove("open");
+  welcome.querySelector("#welcomeOk").onclick = closeWelcome;
+  welcome.addEventListener("click", e => { if (e.target === welcome) closeWelcome(); });
+  $("#howLink").onclick = e => { e.preventDefault(); openWelcome(); };
+  // se muestra una vez por sesión; reabrible desde "Cómo funciona"
+  if (!sessionStorage.getItem("cm:welcomed")) { openWelcome(); sessionStorage.setItem("cm:welcomed", "1"); }
 }); })();

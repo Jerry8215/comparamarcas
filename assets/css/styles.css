@@ -320,6 +320,14 @@ table.data tr:hover td { background: #ffffff04; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* lista de beneficios (anuncio de bienvenida) */
+.benefits { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; gap: 11px; }
+.benefits li { display: flex; gap: 11px; align-items: flex-start; font-size: 14px; color: var(--text-dim); }
+.benefits li span:first-child { font-size: 17px; line-height: 1.3; flex: none; }
+.benefits li b { color: var(--text); }
+.modal .note { font-size: 12.5px; color: var(--text-mute2); background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 13px; margin: 0; }
+.modal .note b { color: var(--text-dim); }
+
 /* toast */
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
   background: var(--elev-2); border: 1px solid var(--border); color: var(--text); padding: 11px 18px; border-radius: 12px;
