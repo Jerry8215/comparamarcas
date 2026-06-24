@@ -1,5 +1,5 @@
 /* ===========================================================
-   CompáraMarcas — Capa de datos compartida (con adaptador)
+   Cazador de Ofertas — Capa de datos compartida (con adaptador)
    -----------------------------------------------------------
    Dos modos (definidos por config.js → SHEETS_API_URL):
      • DEMO   → estado en localStorage del navegador.
@@ -48,7 +48,7 @@
   const HASH_DEMO = "d3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791";
   const HASH_ADMIN = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
   const ACCOUNTS = [
-    { id: "u_admin", name: "Administrador",   email: "admin@comparamarcas.com", passHash: HASH_ADMIN, role: "admin",    merchantId: null, plan: null,      active: true },
+    { id: "u_admin", name: "Administrador",   email: "admin@cazador.com", passHash: HASH_ADMIN, role: "admin",    merchantId: null, plan: null,      active: true },
     { id: "u_m1",    name: "ElectroMax",       email: "electromax@demo.com",     passHash: HASH_DEMO,  role: "merchant", merchantId: "m1", plan: null,      active: true },
     { id: "u_m2",    name: "TecnoSur",         email: "tecnosur@demo.com",       passHash: HASH_DEMO,  role: "merchant", merchantId: "m2", plan: null,      active: true },
     { id: "u_user",  name: "Usuario Premium",  email: "user@demo.com",           passHash: HASH_DEMO,  role: "user",     merchantId: null, plan: "premium", active: true },
@@ -96,7 +96,7 @@
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(change),
-    }).catch(e => console.warn("CompáraMarcas: fallo al guardar en Sheets:", e));
+    }).catch(e => console.warn("Cazador de Ofertas: fallo al guardar en Sheets:", e));
   }
 
   // toda mutación pasa por aquí
@@ -214,9 +214,9 @@
             this._applySessionPlan();
             return DB;
           }
-          console.warn("CompáraMarcas: respuesta de Sheets inválida, usando modo demo.");
+          console.warn("Cazador de Ofertas: respuesta de Sheets inválida, usando modo demo.");
         } catch (e) {
-          console.warn("CompáraMarcas: no se pudo leer la hoja, usando modo demo:", e);
+          console.warn("Cazador de Ofertas: no se pudo leer la hoja, usando modo demo:", e);
         }
       }
       state = loadLocal();

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acceso — CompáraMarcas</title>
+  <title>Acceso — Cazador de Ofertas</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
   <div class="auth-wrap">
     <div class="auth-card">
-      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Compára</b><span class="accent">Marcas</span></a>
+      <a class="brand" href="index.html"><span class="brand-mark"></span> <b>Cazador</b><span class="accent">de Ofertas</span></a>
       <h2 id="title">Iniciar sesión</h2>
       <p class="sub" id="sub">Accede a tu cuenta para comparar precios y productos.</p>
 
@@ -75,7 +75,7 @@
     DB.init().then(() => {
       $("#demoHint").innerHTML = DB.mode === "sheets"
         ? "Conectado a Google Sheets."
-        : "Demo · prueba con <b>user@demo.com</b> / <b>demo123</b> (usuario), <b>electromax@demo.com</b> / <b>demo123</b> (comercio) o <b>admin@comparamarcas.com</b> / <b>admin123</b>.";
+        : "Demo · prueba con <b>user@demo.com</b> / <b>demo123</b> (usuario), <b>electromax@demo.com</b> / <b>demo123</b> (comercio) o <b>admin@cazador.com</b> / <b>admin123</b>.";
 
       $("#go").onclick = async () => {
         $("#go").disabled = true;

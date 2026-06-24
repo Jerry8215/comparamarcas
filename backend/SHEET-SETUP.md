@@ -1,6 +1,6 @@
 # Backend con Google Sheets ("Excel de base")
 
-Esto conecta CompáraMarcas a un **Google Sheet** real que funciona como base de datos.
+Esto conecta Cazador de Ofertas a un **Google Sheet** real que funciona como base de datos.
 Es lo que pidió el cliente ("que use Excel de base") y encaja con sus herramientas
 listadas (Google Sheets / Glide). No requiere servidor ni costos: corre sobre Apps Script.
 
@@ -14,7 +14,7 @@ listadas (Google Sheets / Glide). No requiere servidor ni costos: corre sobre Ap
 ## Pasos (10 minutos)
 
 ### 1. Crear la hoja
-- Entra a https://sheets.google.com → **Hoja en blanco**. Ponle nombre (ej. *CompáraMarcas DB*).
+- Entra a https://sheets.google.com → **Hoja en blanco**. Ponle nombre (ej. *Cazador de Ofertas DB*).
 
 ### 2. Pegar el backend
 - En esa hoja: **Extensiones → Apps Script**.
@@ -29,7 +29,7 @@ listadas (Google Sheets / Glide). No requiere servidor ni costos: corre sobre Ap
 ### 4. Publicar como App web
 - En Apps Script: **Implementar → Nueva implementación**.
 - Tipo (engranaje) → **Aplicación web**.
-  - *Descripción*: `CompáraMarcas API`
+  - *Descripción*: `Cazador de Ofertas API`
   - *Ejecutar como*: **Yo**
   - *Quién tiene acceso*: **Cualquier persona**
 - **Implementar** → autoriza si lo pide → **copia la URL** (termina en `/exec`).

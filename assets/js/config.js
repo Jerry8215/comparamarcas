@@ -1,5 +1,5 @@
 /* ===========================================================
-   Configuración de CompáraMarcas
+   Configuración de Cazador de Ofertas
    -----------------------------------------------------------
    SHEETS_API_URL:
      - VACÍO ("")  → modo DEMO: los datos viven en este navegador

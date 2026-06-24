@@ -1,5 +1,5 @@
 /* ===========================================================
-   CompáraMarcas — Backend (Google Apps Script / Google Sheets)
+   Cazador de Ofertas — Backend (Google Apps Script / Google Sheets)
    La hoja de cálculo es la "Excel de base":
      • Pestaña "Productos"  → catálogo y precios
      • Pestaña "Comercios"  → tiendas y estado de suscripción
@@ -241,7 +241,7 @@ function setup() {
   var H_DEMO = "d3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791";
   var H_ADMIN = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
   writeTab(ss, "Usuarios", ["id","name","email","passHash","role","merchantId","plan","active"], [
-    ["u_admin","Administrador","admin@comparamarcas.com",H_ADMIN,"admin","","",true],
+    ["u_admin","Administrador","admin@cazador.com",H_ADMIN,"admin","","",true],
     ["u_m1","ElectroMax","electromax@demo.com",H_DEMO,"merchant","m1","",true],
     ["u_m2","TecnoSur","tecnosur@demo.com",H_DEMO,"merchant","m2","",true],
     ["u_user","Usuario Premium","user@demo.com",H_DEMO,"user","","premium",true],

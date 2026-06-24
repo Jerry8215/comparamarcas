@@ -1,4 +1,4 @@
-# CompáraMarcas — Directorio y comparador de precios (Paraguay)
+# Cazador de Ofertas — Directorio y comparador de precios (Paraguay)
 
 App web que reproduce las dos maquetas aprobadas (`preview.png` y `preview-panel.png`) y
 deja funcionando el flujo completo acordado con el cliente:
@@ -34,7 +34,7 @@ Cuentas de demostración (contraseña entre paréntesis):
 
 | Correo | Rol | Contraseña |
 |---|---|---|
-| `admin@comparamarcas.com` | Administrador | `admin123` |
+| `admin@cazador.com` | Administrador | `admin123` |
 | `electromax@demo.com` | Comercio (m1) | `demo123` |
 | `tecnosur@demo.com` | Comercio (m2) | `demo123` |
 | `user@demo.com` | Usuario **premium** | `demo123` |

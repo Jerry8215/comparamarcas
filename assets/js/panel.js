@@ -54,7 +54,7 @@
     const titles = {
       productos: ["Mis productos", "Sube las fotos una sola vez · actualiza los precios cada día."],
       precios: ["Actualizar precios", "Edita los precios del día. Los pendientes aparecen resaltados."],
-      resumen: ["Resumen", "Vista general de tu comercio en CompáraMarcas."],
+      resumen: ["Resumen", "Vista general de tu comercio en Cazador de Ofertas."],
       stats: ["Estadísticas", "Cómo se comportan tus productos en el comparador."],
       fotos: ["Fotos", "Carga única de imágenes por producto."],
       perfil: ["Perfil del comercio", "Datos visibles para los usuarios y ubicación en el mapa."],
