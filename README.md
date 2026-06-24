@@ -84,6 +84,7 @@ En la consola del navegador, `DB.mode` indica el modo activo.
 3. **Importar Excel/CSV:** *Importar Excel / CSV* → *Descargar plantilla* → edítala en Excel → guárdala como CSV → *Elegir archivo*.
 4. **Tipo de cambio del día:** `admin.html` → cambia el valor → *Guardar*. Vuelve a `index.html`: los guaraníes cambian.
 5. **Freemium:** en `index.html`, alterna *Gratis / Premium* para ver cómo se ocultan los precios al usuario gratuito.
+6. **Mapa + Cómo llegar:** en `index.html`, clic en un producto → abre su ficha con los **comercios que lo tienen**, precio en pesos/guaraníes, **mapa con pines** y botón **"Cómo llegar"** (Google Maps). El perfil del comercio (`panel.html`) también muestra su ubicación real en el mapa. Usa Leaflet + OpenStreetMap (gratis, sin API key); los *tiles* requieren internet.
 
 ## Notas sobre el roadmap acordado (milestones)
 

@@ -225,10 +225,10 @@ function setup() {
 
   var merchHead = ["id","name","city","plan","active","color","lat","lng"];
   var merch = [
-    ["m1","ElectroMax","Asunción","Pro",true,"#6d5efc",62,40],
-    ["m2","TecnoSur","Ciudad del Este","Básico",true,"#22b8a8",30,70],
-    ["m3","MegaHogar","Encarnación","Pro",true,"#e0707a",75,25],
-    ["m4","DigitalShop","Luque","Básico",false,"#f5a14b",45,55]
+    ["m1","ElectroMax","Clorinda","Pro",true,"#6d5efc",-25.2840,-57.7190],
+    ["m2","TecnoSur","Asunción","Básico",true,"#22b8a8",-25.2997,-57.6359],
+    ["m3","MegaHogar","Lambaré","Pro",true,"#e0707a",-25.3450,-57.6100],
+    ["m4","DigitalShop","Luque","Básico",false,"#f5a14b",-25.2667,-57.4869]
   ];
   writeTab(ss, "Comercios", merchHead, merch);
 

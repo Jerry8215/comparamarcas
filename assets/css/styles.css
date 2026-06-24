@@ -346,13 +346,31 @@ table.data tr:hover td { background: #ffffff04; }
 .seg button.on { background: var(--brand-grad); color: #fff; }
 .auth-foot { text-align: center; font-size: 12.5px; color: var(--text-mute2); margin-top: 16px; }
 
-/* map placeholder */
-.map-box { height: 260px; border-radius: 14px; border: 1px solid var(--border); position: relative; overflow: hidden;
-  background:
-    linear-gradient(0deg, #11151f, #11151f),
-    repeating-linear-gradient(0deg, #1c2333 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, #1c2333 0 1px, transparent 1px 40px); }
-.map-pin { position: absolute; width: 14px; height: 14px; background: var(--brand); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 0 0 4px #7c5cff33; }
+/* mapa (Leaflet) */
+.map-box { height: 260px; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; background: #0f131d; z-index: 0; }
+.map-box.leaflet-container { background: #0f131d; }
+.cm-pin { display: block; width: 16px; height: 16px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  box-shadow: 0 0 0 4px #7c5cff33, 0 2px 6px rgba(0,0,0,.5); border: 2px solid #fff; }
+.map-fallback { display: grid; place-items: center; text-align: center; }
+.map-fallback-inner { color: var(--text-dim); font-size: 13px; padding: 16px; }
+.leaflet-popup-content-wrapper { background: var(--elev-2); color: var(--text); border-radius: 10px; }
+.leaflet-popup-tip { background: var(--elev-2); }
+.leaflet-popup-content { margin: 10px 12px; font-size: 13px; }
+.leaflet-popup-content b { color: var(--text); }
+
+/* lista de comercios en la ficha de producto */
+.offers { display: grid; gap: 8px; }
+.offer { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 11px; padding: 10px 12px; }
+.offer.best { border-color: #2b6b50; }
+.offer .info { flex: 1; min-width: 0; }
+.offer .info .nm { font-weight: 600; font-size: 13.5px; }
+.offer .info .ct { color: var(--text-mute2); font-size: 12px; margin-top: 1px; }
+.offer .pr { text-align: right; }
+.offer .pr .ars { color: var(--green); font-weight: 800; font-size: 15px; }
+.offer .pr .gs { color: var(--text-dim); font-size: 11.5px; }
+.offer .pr.locked .ars { filter: blur(6px); }
+.offer .go { font-size: 12px; color: #cdbcff; font-weight: 700; white-space: nowrap; }
+.offer .go:hover { text-decoration: underline; }
 
 /* responsive */
 @media (max-width: 980px) {

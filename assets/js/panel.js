@@ -321,10 +321,15 @@
           <button class="btn btn-primary" onclick="UI.toast('Perfil guardado')">Guardar cambios</button>
         </div>
         <div>
-          <div class="map-box"><div class="map-pin" style="left:${m.lat}%;top:${m.lng}%"></div></div>
-          <p class="muted" style="font-size:12.5px;margin-top:10px">📍 Ubicación visible gratis para todos los usuarios. Los precios requieren suscripción.</p>
+          <div class="map-box" id="profileMap"></div>
+          <div class="row" style="justify-content:space-between;margin-top:10px;gap:10px">
+            <p class="muted" style="font-size:12.5px;margin:0">📍 Ubicación visible gratis para todos los usuarios. Los precios requieren suscripción.</p>
+            <a class="btn btn-sm" target="_blank" rel="noopener" href="${CMMap.directionsUrl(m.lat, m.lng)}">Cómo llegar</a>
+          </div>
         </div>
       </div>`;
+    CMMap.render(document.getElementById("profileMap"),
+      [{ lat: m.lat, lng: m.lng, color: m.color, html: `<b>${m.name}</b><br>${m.city}` }], { zoom: 14 });
   }
   function renderPlan() {
     $("#tabBody").innerHTML = `

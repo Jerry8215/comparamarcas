@@ -19,11 +19,12 @@
 
   const CATEGORIES = ["Tecnología", "Hogar", "Moda", "Belleza", "Deportes", "Electrodomésticos"];
 
+  // lat/lng = coordenadas geográficas reales (frontera Clorinda AR ↔ Asunción PY)
   const MERCHANTS = [
-    { id: "m1", name: "ElectroMax",   city: "Asunción",        plan: "Pro",    active: true,  color: "#6d5efc", lat: 62, lng: 40 },
-    { id: "m2", name: "TecnoSur",     city: "Ciudad del Este", plan: "Básico", active: true,  color: "#22b8a8", lat: 30, lng: 70 },
-    { id: "m3", name: "MegaHogar",    city: "Encarnación",     plan: "Pro",    active: true,  color: "#e0707a", lat: 75, lng: 25 },
-    { id: "m4", name: "DigitalShop",  city: "Luque",           plan: "Básico", active: false, color: "#f5a14b", lat: 45, lng: 55 },
+    { id: "m1", name: "ElectroMax",  city: "Clorinda",  plan: "Pro",    active: true,  color: "#6d5efc", lat: -25.2840, lng: -57.7190 },
+    { id: "m2", name: "TecnoSur",    city: "Asunción",  plan: "Básico", active: true,  color: "#22b8a8", lat: -25.2997, lng: -57.6359 },
+    { id: "m3", name: "MegaHogar",   city: "Lambaré",   plan: "Pro",    active: true,  color: "#e0707a", lat: -25.3450, lng: -57.6100 },
+    { id: "m4", name: "DigitalShop", city: "Luque",     plan: "Básico", active: false, color: "#f5a14b", lat: -25.2667, lng: -57.4869 },
   ];
 
   const PRODUCTS = [
@@ -283,6 +284,17 @@
     reset() {
       state = structuredClone(DEFAULT);
       saveLocal();
+    },
+
+    // comercios que ofrecen un producto, con precio por comercio (más barato primero)
+    offersFor(p) {
+      const factors = { m1: 1.0, m2: 1.06, m3: 0.97, m4: 1.03 };
+      const offers = state.merchants.filter(mm => mm.active).map(mm => ({
+        merchant: mm, price: Math.round((p.priceArs * (factors[mm.id] || 1)) / 100) * 100,
+      }));
+      offers.sort((a, b) => a.price - b.price);
+      if (offers.length) offers[0].best = true;
+      return offers;
     },
 
     // ---------- helpers de moneda ----------

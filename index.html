@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CompáraMarcas — Compara marcas y precios</title>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
@@ -137,9 +138,29 @@
     </div>
   </div>
 
+  <!-- Ficha de producto: comercios que lo tienen + mapa + cómo llegar -->
+  <div class="modal-bg" id="productModal">
+    <div class="modal" style="max-width:640px">
+      <div class="row gap-12" style="align-items:flex-start">
+        <div class="avatar" id="pmAvatar" style="width:46px;height:46px"></div>
+        <div style="flex:1">
+          <h3 id="pmName" style="margin:0;font-size:18px"></h3>
+          <p class="sub" id="pmSub" style="margin:2px 0 0"></p>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-close>✕</button>
+      </div>
+      <p class="muted" id="pmHint" style="font-size:13px;margin:14px 0 10px"></p>
+      <div class="offers" id="pmOffers"></div>
+      <div id="pmMap" class="map-box" style="height:230px;margin-top:14px"></div>
+      <p class="muted" style="font-size:11.5px;margin:10px 0 0">📍 La app te muestra dónde ir y a qué precio. La compra la hacés directamente en el comercio.</p>
+    </div>
+  </div>
+
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/ui.js"></script>
+  <script src="assets/js/map.js"></script>
   <script src="assets/js/public.js"></script>
 </body>
 </html>

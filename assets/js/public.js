@@ -153,8 +153,55 @@
 
     el.querySelector("[data-add]").onclick = () => UI.toast(`"${p.name}" agregado al comparador`);
     const offer = el.querySelector("[data-offer]");
-    if (offer) offer.onclick = () => UI.toast(`Disponible en ${p.stores} comercios · desde ${DB.fmtArs(p.priceArs)} (${DB.fmtGs(DB.toGs(p.priceArs))}) · mirá la ubicación en el mapa`);
+    if (offer) offer.onclick = () => openProduct(p);
+    const head = el.querySelector(".card-head");
+    head.style.cursor = "pointer";
+    head.onclick = () => openProduct(p);
     return el;
+  }
+
+  // ---- ficha de producto: comercios + mapa + cómo llegar ----
+  function openProduct(p) {
+    const premium = DB.userPlan === "premium";
+    const offers = DB.offersFor(p);
+
+    $("#pmAvatar").textContent = p.letter;
+    $("#pmAvatar").style.background = p.color;
+    $("#pmName").textContent = p.name;
+    $("#pmSub").textContent = `${p.sub} · ${p.brand}`;
+    $("#pmHint").innerHTML = premium
+      ? `Disponible en <b>${offers.length} comercios</b>. Compará el precio y mirá cómo llegar a cada uno.`
+      : `Con la versión gratis ves los <b>comercios y su ubicación</b>. Suscribite para ver los <b>precios</b> y la actualización del día.`;
+
+    const list = $("#pmOffers");
+    list.innerHTML = "";
+    offers.forEach(o => {
+      const dir = CMMap.directionsUrl(o.merchant.lat, o.merchant.lng);
+      const row = document.createElement("div");
+      row.className = "offer" + (o.best && premium ? " best" : "");
+      row.innerHTML = `
+        <div class="avatar" style="width:30px;height:30px;font-size:12px;background:${o.merchant.color}">${o.merchant.name[0]}</div>
+        <div class="info">
+          <div class="nm">${o.merchant.name}${o.best && premium ? ' <span class="badge badge-best" style="margin-left:4px">MEJOR PRECIO</span>' : ""}</div>
+          <div class="ct">📍 ${o.merchant.city}</div>
+        </div>
+        <div class="pr ${premium ? "" : "locked"}">
+          <div class="ars">${premium ? DB.fmtArs(o.price) : "$000.000"}</div>
+          <div class="gs">${premium ? DB.fmtGs(DB.toGs(o.price)) : "₲ •••"}</div>
+        </div>
+        <a class="go" target="_blank" rel="noopener" href="${dir}">Cómo llegar →</a>`;
+      list.appendChild(row);
+    });
+
+    $("#productModal").classList.add("open");
+
+    const points = offers.map(o => ({
+      lat: o.merchant.lat, lng: o.merchant.lng, color: o.merchant.color,
+      html: `<b>${o.merchant.name}</b><br>${o.merchant.city}` +
+        (premium ? `<br>${DB.fmtArs(o.price)} · ${DB.fmtGs(DB.toGs(o.price))}` : "") +
+        `<br><a target="_blank" rel="noopener" href="${CMMap.directionsUrl(o.merchant.lat, o.merchant.lng)}">Cómo llegar →</a>`,
+    }));
+    CMMap.render($("#pmMap"), points);
   }
 
   // ---- render ----
@@ -186,4 +233,9 @@
   $("#howLink").onclick = e => { e.preventDefault(); openWelcome(); };
   // se muestra una vez por sesión; reabrible desde "Cómo funciona"
   if (!sessionStorage.getItem("cm:welcomed")) { openWelcome(); sessionStorage.setItem("cm:welcomed", "1"); }
+
+  // ---- cerrar ficha de producto ----
+  const pModal = document.getElementById("productModal");
+  pModal.addEventListener("click", e => { if (e.target === pModal) pModal.classList.remove("open"); });
+  pModal.querySelector("[data-close]").onclick = () => pModal.classList.remove("open");
 }); })();
